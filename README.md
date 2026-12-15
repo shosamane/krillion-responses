@@ -2,9 +2,9 @@
 
 Independent snapshots of the aggregate response counts published by [Krillion](https://krillion.io/). Contains game spoilers. No individual play histories are collected.
 
-[Browse the data](data/) and download one ZIP per game day. If several files cover the same date, choose the latest Eastern timestamp. **Never add snapshots together.** Each contains cumulative counts through the source timestamp.
+[Browse the data](data/) and download one ZIP per game day. Each `krillion_YYYY-MM-DD.zip` contains cumulative counts through the source timestamp in its manifest. A successful rerun updates the same file.
 
-The first snapshot, December 15, 2026 at 11:27:06 a.m. Eastern, is a daytime baseline. It contains 38,113 prompt–answer pairs, including 5,660 with count one, across 27,827,110 recorded submissions.
+Collection began on December 15, 2026. The initial daytime captures remain in Git history.
 
 ## Files inside each archive
 
@@ -14,7 +14,7 @@ The first snapshot, December 15, 2026 at 11:27:06 a.m. Eastern, is a daytime bas
 
 ## Coverage
 
-The workflow targets 11:25 and 11:55 p.m. New York time. Delays, access restrictions and outages can leave gaps. Check the source timestamp before comparing days. Counts describe reported submissions and cannot establish unique player counts, rejected guesses, original spellings or final totals. No rarity tiers are inferred.
+The workflow targets 11:55 p.m. New York time. Delays, access restrictions and outages can leave gaps. Check the source timestamp before comparing days. Counts describe reported submissions and cannot establish unique player counts, rejected guesses, original spellings or final totals. No rarity tiers are inferred.
 
 ## Read the latest available snapshot for each day
 
@@ -24,7 +24,7 @@ Run from the repository root with Python 3.11+.
 import csv, io, zipfile
 from pathlib import Path
 
-latest = {p.name.split('_')[1]: p for p in sorted(Path('data').glob('krillion_*_ET.zip'))}
+latest = {p.stem.split('_')[1]: p for p in sorted(Path('data').glob('krillion_*.zip'))}
 for day, path in latest.items():
     with zipfile.ZipFile(path) as z, z.open('answers.csv') as raw:
         rows = csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8', newline=''))

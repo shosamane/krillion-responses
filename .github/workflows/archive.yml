@@ -2,7 +2,7 @@ name: Archive Krillion counts
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25,55 23 * * *'
+    - cron: '55 23 * * *'
       timezone: America/New_York
 permissions:
   contents: write
@@ -28,8 +28,10 @@ jobs:
           day=$(date +%F)
           mkdir -p data
           python3 krillion.py "$day"
-          mv krillion_"$day"_*_ET.zip data/
-          git add -- data/krillion_"$day"_*_ET.zip
+          target="data/krillion_$day.zip"
+          mv krillion_"$day"_*_ET.zip "$target"
+          git add -- "$target"
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Archive Krillion counts for $day"
