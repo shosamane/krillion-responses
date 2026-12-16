@@ -2,37 +2,29 @@ name: Archive Krillion counts
 on:
   workflow_dispatch:
   schedule:
+    - cron: '17 12,18,21 * * *'
+      timezone: America/New_York
+    - cron: '23 23 * * *'
+      timezone: America/New_York
     - cron: '55 23 * * *'
       timezone: America/New_York
 permissions:
   contents: write
-concurrency:
-  group: krillion-archive
-  cancel-in-progress: false
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 55
     env:
       TZ: America/New_York
     steps:
       - uses: actions/checkout@v4
-      - name: Collect and verify
-        shell: bash
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Collect, verify and publish
         run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(date +%H)" != 23 ]]; then
-            echo "::error::Scheduled run missed the Eastern capture window."
-            exit 1
-          fi
-          day=$(date +%F)
-          mkdir -p data
-          python3 krillion.py "$day"
-          target="data/krillion_$day.zip"
-          mv krillion_"$day"_*_ET.zip "$target"
-          git add -- "$target"
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Archive Krillion counts for $day"
-          git push
+          python3 -u publish.py
+      - name: Run offline checks
+        run: python3 -m unittest -v test_archive

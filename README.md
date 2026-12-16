@@ -4,7 +4,7 @@ Independent snapshots of the aggregate response counts published by [Krillion](h
 
 [Browse the data](data/) and download one ZIP per game day. Each `krillion_YYYY-MM-DD.zip` contains cumulative counts through the source timestamp in its manifest. A successful rerun updates the same file.
 
-Collection began on December 15, 2026. The initial daytime captures remain in Git history.
+Collection began on December 15, 2026. December 15 is partial. Its last available snapshot is 12:23 p.m. Eastern.
 
 ## Files inside each archive
 
@@ -14,7 +14,11 @@ Collection began on December 15, 2026. The initial daytime captures remain in Gi
 
 ## Coverage
 
-The workflow targets 11:55 p.m. New York time. Delays, access restrictions and outages can leave gaps. Check the source timestamp before comparing days. Counts describe reported submissions and cannot establish unique player counts, rejected guesses, original spellings or final totals. No rarity tiers are inferred.
+The target is 11:55 p.m. New York time. From December 16, the workflow requests checkpoints at 12:17, 6:17 and 9:17 p.m., with additional starts at 11:23 and 11:55 p.m. A runner starting between 11:15 and 11:55 p.m. saves a checkpoint and waits until 11:55:05 for another attempt. Delayed starts collect the game active at launch. A running job keeps its original game date through retries.
+
+Only one ZIP appears per day in the latest tree. Older revisions remain in Git history. Publication checks the source clock, hashes, prompt totals and the current remote version. An older capture cannot overwrite a newer one. A drop in any cumulative prompt total blocks replacement for review, even if the source made a legitimate correction. See [workflow runs](../../actions) for failures.
+
+Delays, access restrictions and outages can leave gaps. Check the source timestamp before comparing days. Counts describe reported submissions and cannot establish unique player counts, rejected guesses, original spellings or final totals. No rarity tiers are inferred.
 
 ## Read the latest available snapshot for each day
 
